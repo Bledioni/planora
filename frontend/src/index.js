@@ -9,7 +9,8 @@ import { User } from 'lucide-react';
 
 
 
-const BASE_URL = process.env.REACT_APP_API_URL || 'backend-production-90197ff4.up.railway.app';
+const rawBaseUrl = process.env.REACT_APP_API_URL || 'https://backend-production-90197ff4.up.railway.app';
+const BASE_URL = /^https?:\/\//i.test(rawBaseUrl) ? rawBaseUrl : `https://${rawBaseUrl}`;
 // const BASE_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
 axios.defaults.withCredentials = true;
