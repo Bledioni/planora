@@ -2,6 +2,8 @@
 
 return [
 
+    'cookie_same_site' => env('AUTH_COOKIE_SAMESITE', 'lax'),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

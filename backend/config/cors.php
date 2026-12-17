@@ -16,6 +16,8 @@ return [
     // Këtu shtohet linku i React-it (Netlify) dhe Localhost për testim
     'allowed_origins' => array_values(array_filter(array_merge([
     'http://localhost:3000',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3002',
     'http://192.168.10.111:3000',
     'https://planorabook.com',
     'https://www.planorabook.com',

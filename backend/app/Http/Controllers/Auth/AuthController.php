@@ -107,8 +107,6 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token', [$user->role])->plainTextToken;
 
-        $secureCookie = app()->isProduction() || $request->isSecure();
-
         return response()->json([
     'status' => 'success',
     'token' => $token,
@@ -118,19 +116,25 @@ class AuthController extends Controller
         'role'   => $user->role,
         'status' => $user->status
     ]
-], 200)->withCookie(
-    cookie(
-        'auth_token',
-        $token,
-        60 * 24 * 30, // 30 days
-        '/',
-        config('session.domain'),
-        $secureCookie,
-        true,
-        false,
-        config('session.same_site', 'Lax')
-    )
-);
+], 200)->withCookie($this->authCookie($token, 60 * 24 * 30));
+    }
+
+    private function authCookie(?string $token, int $minutes)
+    {
+        $sameSite = strtolower((string) config('auth.cookie_same_site', 'lax'));
+        $secure = app()->isProduction() || $sameSite === 'none';
+
+        return cookie(
+            'auth_token',
+            $token,
+            $minutes,
+            '/',
+            null,
+            $secure,
+            true,
+            false,
+            $sameSite
+        );
     }
 
     /* ======================
@@ -140,22 +144,10 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        $forget = cookie(
-            'auth_token',
-            '',
-            -262800,
-            '/',
-            config('session.domain'),
-            app()->isProduction() || $request->isSecure(),
-            true,
-            false,
-            config('session.same_site', 'Lax')
-        );
-
         return response()->json([
             'status'  => 'success',
             'message' => 'Logged out'
-        ])->withCookie($forget);
+        ])->withCookie($this->authCookie(null, -262800));
     }
 
     public function getUserProfile(Request $request) {
