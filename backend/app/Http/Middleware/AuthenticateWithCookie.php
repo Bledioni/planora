@@ -10,16 +10,13 @@ class AuthenticateWithCookie
 {
     public function handle(Request $request, Closure $next): Response
     {
-        \Log::info('MIDDLEWARE HIT');
-        
         if (!$request->bearerToken()) {
-            $token = urldecode($request->cookies->get('auth_token'));
-            
-            \Log::info('TOKEN:', ['token' => $token]);
-            
-            if ($token) {
+            $token = $request->cookie('auth_token');
+
+            if (is_string($token) && $token !== '') {
+                // Cookie value may be URL-encoded by the browser.
+                $token = urldecode($token);
                 $request->headers->set('Authorization', 'Bearer ' . $token);
-                $request->server->set('HTTP_AUTHORIZATION', 'Bearer ' . $token);
             }
         }
 

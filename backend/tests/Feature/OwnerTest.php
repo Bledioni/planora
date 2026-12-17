@@ -42,7 +42,7 @@ test('owner can delete a service', function () {
 
     $response = $this->deleteJson("/api/owner/services/delete/{$service->id}");
     $response->assertStatus(200);
-    $this->assertDatabaseMissing('services', ['id' => $service->id]);
+    $this->assertSoftDeleted('services', ['id' => $service->id]);
 });
 
 test('owner can set a schedule', function () {

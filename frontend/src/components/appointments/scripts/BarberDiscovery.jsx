@@ -26,8 +26,6 @@ const BarberDiscovery = () => {
           ? res.data
           : (res.data.businesses || res.data.data || []);
         setBusinesses(data);
-        console.log(data);
-        
       })
       .catch(() => setBusinesses([]))
       .finally(() => setLoading(false));

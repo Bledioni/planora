@@ -216,3 +216,32 @@ test('cannot book on blocked date', function () {
 
     $response->assertStatus(422);
 });
+
+test('public appointment details require the high entropy booking id', function () {
+    $owner = User::factory()->create(['role' => 'business_owner', 'status' => 'active']);
+    $business = Business::factory()->create(['user_id' => $owner->id]);
+    $empUser = User::factory()->create(['role' => 'employee', 'status' => 'active']);
+    $employee = Employees::factory()->create(['business_id' => $business->id, 'user_id' => $empUser->id]);
+    $service = Services::factory()->create(['business_id' => $business->id]);
+
+    $appointment = Appointments::factory()->create([
+        'business_id' => $business->id,
+        'employee_id' => $employee->id,
+        'service_id' => $service->id,
+        'booking_id' => (string) \Illuminate\Support\Str::uuid(),
+        'client_name' => 'Private Name',
+        'client_email' => 'private@example.com',
+        'client_phone' => '+38344000099',
+    ]);
+
+    $this->getJson("/api/public/appointments/details/{$appointment->id}")
+        ->assertStatus(404);
+
+    $response = $this->getJson("/api/public/appointments/details/{$appointment->booking_id}")
+        ->assertStatus(200);
+
+    $response->assertJsonMissing(['Private Name', 'private@example.com', '+38344000099']);
+    $response->assertJsonStructure([
+        'appointment' => ['booking_id', 'status', 'start_time', 'finish_time', 'service', 'employee', 'business', 'cancel_url'],
+    ]);
+});

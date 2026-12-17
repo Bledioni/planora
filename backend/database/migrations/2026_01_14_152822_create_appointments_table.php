@@ -25,7 +25,7 @@ return new class extends Migration
             $table->string('client_email');
             
             // Statusi dhe Timestamps
-            $table->enum('status', ['pending', 'confirmed', 'canceled'])->default('pending');
+            $table->string('status', 20)->default('pending');
             $table->timestamps(); 
         });
     }

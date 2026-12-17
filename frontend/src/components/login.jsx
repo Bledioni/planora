@@ -28,17 +28,12 @@ const Login = () => {
         setLoading(true);
         setError("");
         setApprovalMessage("");
-            console.log('Login submitted!'); // ← add this
-
 
         try {
             // ← CSRF cookie using backend instance
             await backend.get('/sanctum/csrf-cookie');
 
             const res = await api.post('/auth/login', loginInput);
-
-            console.log('Login response:', res.data); // ← add this
-
 
             if (res.data.status === 'success') {
     const role = res.data.user.role;

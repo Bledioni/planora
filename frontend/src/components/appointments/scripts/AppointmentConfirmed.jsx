@@ -4,7 +4,7 @@ import { api } from "../../../index";
 import "../style/AppointmentConfirmed.css";
 
 const AppointmentConfirmed = () => {
-  const { id } = useParams(); // Tani e merr ID-në direkt nga URL: /appointment/:id
+  const { id } = useParams();
   const navigate = useNavigate();
   const [appointment, setAppointment] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -61,10 +61,6 @@ const AppointmentConfirmed = () => {
         </p>
 
         <div className="confirmed-details-box">
-          <div className="confirmed-row">
-            <span className="confirmed-label">👤 Klienti</span>
-            <span className="confirmed-value">{appointment.client_name}</span>
-          </div>
           <div className="confirmed-row">
             <span className="confirmed-label">✂️ Shërbimi</span>
             <span className="confirmed-value">{appointment.service}</span>

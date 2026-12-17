@@ -62,15 +62,19 @@ Route::get('/confirm-appointment/{id}', function (Request $request, $id) {
 |--------------------------------------------------------------------------
 */
 
-Route::get('/cancel-appointment/{id}', function (Request $request, $id) {
+Route::get('/cancel-appointment/{bookingId}', function (Request $request, $bookingId) {
     if (! $request->hasValidSignature()) {
         return redirect(env('FRONTEND_URL') . '/appointment/invalid');
     }
 
-    $appointment = Appointments::findOrFail($id);
+    $appointment = Appointments::where('booking_id', $bookingId)->first();
+
+    if (!$appointment) {
+        return redirect(env('FRONTEND_URL') . '/appointment/invalid');
+    }
     
     if ($appointment->status === 'canceled') {
-        return redirect(env('FRONTEND_URL') . '/appointment/canceled?id=' . $id);
+        return redirect(env('FRONTEND_URL') . '/appointment/canceled?id=' . $bookingId);
     }
 
     Appointments::where('client_email', $appointment->client_email)
@@ -83,6 +87,6 @@ Route::get('/cancel-appointment/{id}', function (Request $request, $id) {
         ])
         ->update(['status' => 'canceled']);
 
-    return redirect(env('FRONTEND_URL') . '/appointment/canceled?id=' . $id);
+    return redirect(env('FRONTEND_URL') . '/appointment/canceled?id=' . $bookingId);
 
 })->name('appointment.cancel');

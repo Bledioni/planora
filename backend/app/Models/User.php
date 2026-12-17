@@ -17,15 +17,14 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
+    // Privileged/state fields are intentionally NOT fillable.
+    // Controllers must assign role/status/business_id explicitly.
     protected $fillable = [
         'name',
         'surname',
         'email',
         'phone_number',
         'password',
-        'role',
-        'status',
-        'business_id',
     ];
 
     /**

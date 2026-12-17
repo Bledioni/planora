@@ -23,7 +23,7 @@ class AuthController extends Controller
         'surname'      => 'required|string|max:100',
         'email'        => [
             'required',
-            'email:rfc,dns', // ← validates domain actually exists
+            'email:rfc',
             'unique:users,email',
             'max:255',
         ],
@@ -57,16 +57,16 @@ class AuthController extends Controller
         $status = 'active';
     }
 
-    $user = User::create([
-        'name'         => $validated['name'],
-        'surname'      => $validated['surname'],
-        'email'        => $validated['email'],
-        'phone_number' => $validated['phone_number'],
-        'password'     => $validated['password'],
-        'role'         => $validated['role'],
-        'status'       => $status,
-        'business_id'  => $finalBusinessId,
-    ]);
+    $user = new User();
+    $user->name = $validated['name'];
+    $user->surname = $validated['surname'];
+    $user->email = $validated['email'];
+    $user->phone_number = $validated['phone_number'];
+    $user->password = $validated['password'];
+    $user->role = $validated['role'];
+    $user->status = $status;
+    $user->business_id = $finalBusinessId;
+    $user->save();
 
     return response()->json([
     'status'  => 'success',
@@ -107,6 +107,8 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token', [$user->role])->plainTextToken;
 
+        $secureCookie = app()->isProduction() || $request->isSecure();
+
         return response()->json([
     'status' => 'success',
     'token' => $token,
@@ -120,13 +122,13 @@ class AuthController extends Controller
     cookie(
         'auth_token',
         $token,
-        60 * 24 * 365, // 1 year
+        60 * 24 * 30, // 30 days
         '/',
-        null,
-        app()->isProduction(), 
+        config('session.domain'),
+        $secureCookie,
         true,
         false,
-        'Lax'
+        config('session.same_site', 'Lax')
     )
 );
     }
@@ -138,12 +140,22 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
+        $forget = cookie(
+            'auth_token',
+            '',
+            -262800,
+            '/',
+            config('session.domain'),
+            app()->isProduction() || $request->isSecure(),
+            true,
+            false,
+            config('session.same_site', 'Lax')
+        );
+
         return response()->json([
             'status'  => 'success',
             'message' => 'Logged out'
-        ])->withCookie(
-            cookie()->forget('auth_token')
-        );
+        ])->withCookie($forget);
     }
 
     public function getUserProfile(Request $request) {

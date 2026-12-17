@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (config('database.default') === 'sqlite') {
+            return;
+        }
+
         Schema::table('appointments', function (Blueprint $table) {
             $table->dropForeign(['employee_id']);
             $table->unsignedBigInteger('employee_id')->nullable()->change();
@@ -20,6 +24,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (config('database.default') === 'sqlite') {
+            return;
+        }
+
         Schema::table('appointments', function (Blueprint $table) {
             $table->dropForeign(['employee_id']);
             $table->unsignedBigInteger('employee_id')->nullable(false)->change();

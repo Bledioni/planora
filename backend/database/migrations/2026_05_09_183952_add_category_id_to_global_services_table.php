@@ -14,6 +14,13 @@ return new class extends Migration {
 
     public function down(): void
     {
+        if (config('database.default') === 'sqlite') {
+            Schema::table('global_services', function (Blueprint $table) {
+                $table->dropColumn('category_id');
+            });
+            return;
+        }
+
         Schema::table('global_services', function (Blueprint $table) {
             $table->dropForeign(['category_id']);
             $table->dropColumn('category_id');

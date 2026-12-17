@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 | PUBLIC AUTH ROUTES - No authentication required
 |--------------------------------------------------------------------------
 */
-Route::prefix('auth')->group(function () {
-    Route::post('/register', [App\Http\Controllers\Auth\AuthController::class, 'register']);
-    Route::post('/login', [App\Http\Controllers\Auth\AuthController::class, 'login']);
+Route::prefix('auth')->middleware('throttle:10,1')->group(function () {
+    Route::post('/register', [App\Http\Controllers\Auth\AuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/login', [App\Http\Controllers\Auth\AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 /*updateAppointmentStatus
@@ -17,28 +17,28 @@ Route::prefix('auth')->group(function () {
 | PUBLIC BUSINESS BROWSING ROUTES - No authentication required
 |--------------------------------------------------------------------------
 */
-Route::prefix('public')->group(function () {
+Route::prefix('public')->middleware('throttle:60,1')->group(function () {
         
     // Categories
     Route::get('/categories/all', [App\Http\Controllers\Public\PublicCategoryController::class, 'getAllCategories']);
-    Route::post('/forgot-password', [App\Http\Controllers\Auth\AuthController::class, 'forgotPassword']);
-    Route::post('/reset-password',  [App\Http\Controllers\Auth\AuthController::class, 'resetPassword']);
+    Route::post('/forgot-password', [App\Http\Controllers\Auth\AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/reset-password',  [App\Http\Controllers\Auth\AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
-    Route::get('/appointments/details/{id}', [App\Http\Controllers\Public\BookingController::class, 'getAppointmentDetails']);
+    Route::get('/appointments/details/{bookingId}', [App\Http\Controllers\Public\BookingController::class, 'getAppointmentDetails'])->middleware('throttle:30,1');
     
     // Booking & Appointments
     // Public appointment routes - CHECK IF BUSINESS IS ACTIVE
 Route::middleware(['business.active'])->group(function () {
-    Route::post('/appointments/create', [App\Http\Controllers\Public\BookingController::class, 'createAppointment']);
-    Route::post('/available-slots', [App\Http\Controllers\Public\BookingController::class, 'getAvailableSlots']);
-    Route::get('/business/{businessId}/{employeeId}/available-slots', [App\Http\Controllers\Public\BookingController::class, 'getAvailableSlots']);
+    Route::post('/appointments/create', [App\Http\Controllers\Public\BookingController::class, 'createAppointment'])->middleware('throttle:10,1');
+    Route::post('/available-slots', [App\Http\Controllers\Public\BookingController::class, 'getAvailableSlots'])->middleware('throttle:60,1');
+    Route::get('/business/{businessId}/{employeeId}/available-slots', [App\Http\Controllers\Public\BookingController::class, 'getAvailableSlots'])->middleware('throttle:60,1');
     Route::get('/businesses/all', [App\Http\Controllers\Public\PublicBusinessController::class, 'getAllBusinesses']);
     Route::get('/businesses/details/{slug}', [App\Http\Controllers\Public\PublicBusinessController::class, 'getBusinessBySlug']);
-    Route::get('/business/{employeeId}/blocked-dates', [App\Http\Controllers\Public\BookingController::class, 'getBlockedDates']);
+    Route::get('/business/{employeeId}/blocked-dates', [App\Http\Controllers\Public\BookingController::class, 'getBlockedDates'])->middleware('throttle:60,1');
 });
     
     // Wishlist
-    Route::post('/waitlist/add', [App\Http\Controllers\Public\WaitlistController::class, 'addToWaitlist']);
+    Route::post('/waitlist/add', [App\Http\Controllers\Public\WaitlistController::class, 'addToWaitlist'])->middleware('throttle:10,1');
 });
 
 
@@ -48,7 +48,7 @@ Route::middleware(['business.active'])->group(function () {
 | AUTHENTICATED ROUTES - Require Bearer Token
 |--------------------------------------------------------------------------
 */
-Route::middleware(['cookie.auth', 'auth:sanctum', 'throttle:300,1'])->group(function () {
+Route::middleware(['cookie.auth', 'auth:sanctum', 'throttle:120,1'])->group(function () {
     
     // Logout & Profile (All authenticated users)
     Route::prefix('auth')->group(function () {

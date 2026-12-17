@@ -25,7 +25,11 @@ class AppointmentConfirmedSuccess extends Mailable
         $this->appointment = $appointment;
         
         // Gjenerojmë linkun e anulimit direkt këtu që Controller-i të jetë i pastër
-        $this->cancelUrl = URL::signedRoute('appointment.cancel', ['id' => $appointment->id]);
+        $this->cancelUrl = URL::signedRoute(
+            'appointment.cancel',
+            ['bookingId' => $appointment->booking_id],
+            now()->addDays(7)
+        );
     }
 
     public function envelope(): Envelope

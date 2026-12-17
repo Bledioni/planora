@@ -79,15 +79,15 @@ class AdminEmployeeController extends Controller
             $business    = Business::find($validated['business_id']);
             $ownerStatus = User::find($business->user_id)->status ?? 'pending';
 
-            $user = User::create([
-                'name'         => $validated['name'],
-                'surname'      => $validated['surname'],
-                'email'        => $validated['email'],
-                'phone_number' => $validated['phone_number'],
-                'password'     => Hash::make($validated['password']),
-                'role'         => 'employee',
-                'status'       => $ownerStatus,
-            ]);
+            $user = new User();
+            $user->name = $validated['name'];
+            $user->surname = $validated['surname'];
+            $user->email = $validated['email'];
+            $user->phone_number = $validated['phone_number'];
+            $user->password = Hash::make($validated['password']);
+            $user->role = 'employee';
+            $user->status = $ownerStatus;
+            $user->save();
 
             $targetUserId = $user->id;
         }

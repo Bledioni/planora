@@ -4,14 +4,10 @@ import './index.css';
 import App from './App';
 import axios from 'axios';
 import { UserProvider } from './context/UserContext';
-import { User } from 'lucide-react';
+import reportWebVitals from './reportWebVitals';
 
-
-
-
-const rawBaseUrl = process.env.REACT_APP_API_URL || 'https://backend-production-90197ff4.up.railway.app';
+const rawBaseUrl = process.env.REACT_APP_API_URL || (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:8000' : 'https://backend-production-90197ff4.up.railway.app');
 const BASE_URL = /^https?:\/\//i.test(rawBaseUrl) ? rawBaseUrl : `https://${rawBaseUrl}`;
-// const BASE_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
 axios.defaults.withCredentials = true;
 
@@ -31,9 +27,21 @@ export const backend = axios.create({
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
-  
-    <UserProvider>
-          <App />
-
-    </UserProvider>
+  <UserProvider>
+    <App />
+  </UserProvider>
 );
+
+// Web-vitals hook: replace console.debug with your analytics endpoint when ready.
+reportWebVitals((metric) => {
+  if (process.env.NODE_ENV !== 'production') {
+    // eslint-disable-next-line no-console
+    console.debug('[web-vitals]', metric.name, Math.round(metric.value));
+  }
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

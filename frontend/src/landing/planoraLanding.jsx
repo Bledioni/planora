@@ -34,7 +34,7 @@ export default function PlanoraLanding() {
       <nav className={`pl-nav ${scrolled ? "pl-nav--scrolled" : ""}`}>
         <div className="pl-nav-brand">
           <div className="pl-nav-logo-wrap">
-            <img src={logo} alt="Planora" className="pl-nav-logo" />
+            <img src={logo} alt="Planora" className="pl-nav-logo" width="96" height="96" decoding="async" fetchPriority="high" />
           </div>
           <span className="pl-nav-name">Planora<em>Book</em></span>
         </div>
@@ -235,13 +235,13 @@ export default function PlanoraLanding() {
           Qindra sallone dhe berberí në Kosovë — kërko, filtro dhe rezervo terminin tënd në sekonda.
         </p>
         <div className="pl-discover-preview">
-          <div className="pl-discover-search" onClick={() => navigate("/barberdiscovery")}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <button type="button" className="pl-discover-search" onClick={() => navigate("/barberdiscovery")} aria-label="Shfleto salonet">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
             <span>Kërko salon, adresë ose shërbim...</span>
-            <div className="pl-discover-search-btn">Kërko →</div>
-          </div>
+            <span className="pl-discover-search-btn">Kërko →</span>
+          </button>
           <div className="pl-discover-cats">
             {[
               { emoji: "✂️", label: "Barber" },
@@ -250,14 +250,14 @@ export default function PlanoraLanding() {
               { emoji: "🧖", label: "Spa" },
               { emoji: "🖊️", label: "Tatuazhe" },
             ].map((c) => (
-              <button key={c.label} className="pl-discover-pill" onClick={() => navigate("/barberdiscovery")}>
-                <span>{c.emoji}</span> {c.label}
+              <button key={c.label} type="button" className="pl-discover-pill" onClick={() => navigate("/barberdiscovery")}>
+                <span aria-hidden="true">{c.emoji}</span> {c.label}
               </button>
             ))}
           </div>
           <div className="pl-discover-cta">
-            <button className="pl-cta-primary" onClick={() => navigate("/barberdiscovery")}>
-              Shfleto të gjitha salonet <span>→</span>
+            <button type="button" className="pl-cta-primary" onClick={() => navigate("/barberdiscovery")}>
+              Shfleto të gjitha salonet <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
@@ -308,7 +308,7 @@ export default function PlanoraLanding() {
       <footer className="pl-footer">
         <div className="pl-footer-inner">
           <div className="pl-footer-brand">
-            <div className="pl-footer-logo"><img src={logo} alt="Planora" /></div>
+            <div className="pl-footer-logo"><img src={logo} alt="Planora" width="96" height="96" loading="lazy" decoding="async" /></div>
             <span className="pl-footer-name">Planora<em>Book</em></span>
             <p>E ardhmja e menaxhimit të salloneve.</p>
           </div>

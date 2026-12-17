@@ -298,6 +298,7 @@ class BookingController extends Controller
                 return response()->json([
                     'status'          => 'success',
                     'message'         => 'Termini u rezervua dhe u konfirmua me sukses!',
+                    'booking_id'      => $bookingId,
                     'appointment_ids' => array_map(fn($a) => $a->id, $appointments),
                     'start_time'      => $startTime->format('Y-m-d H:i'),
                     'finish_time'     => $finishTime->format('Y-m-d H:i'),
@@ -313,25 +314,30 @@ class BookingController extends Controller
         }
     }
 
-    public function getAppointmentDetails(Request $request, $id): JsonResponse
+    public function getAppointmentDetails(Request $request, string $bookingId): JsonResponse
     {
         $appointment = Appointments::with(['service', 'employee.user', 'business'])
-            ->findOrFail($id);
+            ->where('booking_id', $bookingId)
+            ->first();
+
+        if (!$appointment) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Termini nuk u gjet.',
+            ], 404);
+        }
 
         return response()->json([
             'status' => 'success',
             'appointment' => [
-                'id'           => $appointment->id,
-                'client_name'  => $appointment->client_name,
-                'client_email' => $appointment->client_email,
-                'client_phone' => $appointment->client_phone,
+                'booking_id'   => $appointment->booking_id,
                 'status'       => $appointment->status,
                 'start_time'   => Carbon::parse($appointment->start_time)->format('d/m/Y H:i'),
                 'finish_time'  => Carbon::parse($appointment->finish_time)->format('d/m/Y H:i'),
                 'service'      => $appointment->service->service_name ?? 'N/A',
                 'employee'     => ($appointment->employee->user->name ?? '') . ' ' . ($appointment->employee->user->surname ?? ''),
                 'business'     => $appointment->business->shop_name ?? 'N/A',
-                'cancel_url'   => URL::signedRoute('appointment.cancel', ['id' => $appointment->id]),
+                'cancel_url'   => URL::signedRoute('appointment.cancel', ['bookingId' => $appointment->booking_id], now()->addDays(7)),
             ]
         ]);
     }

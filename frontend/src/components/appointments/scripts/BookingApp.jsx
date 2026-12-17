@@ -247,8 +247,8 @@ const BookingApp = () => {
       });
 
       if (response.data.status === "success") {
-        const appointmentId = response.data.appointment_ids[0];
-        navigate(`/appointment/${appointmentId}`);
+        const bookingId = response.data.booking_id;
+        navigate(`/appointment/${bookingId}`);
       }
     } catch (err) {
       alert(err.response?.data?.message || "Gabim gjatë rezervimit.");
